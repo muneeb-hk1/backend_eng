@@ -1,21 +1,25 @@
-console.log("yarn added");
-setTimeout(() => {
-  console.warn("APK Detected");
+const http = require("http");
+const server = http.createServer((req, res) => {
+  console.log(req.method, req.url);
+  res.setHeader("Content-Type", "application/json");
+  if (req.method === "GET" && req.url === "/") {
+    res.writeHead(200);
+    return res.end(JSON.stringify({ message: "APK Running" }));
+  }
+  if (req.method === "POST" && req.url === "/users") {
+    const users = { user1: "Muneeb", user2: "Ali" };
+    res.writeHead(200);
+    return res.end(JSON.stringify(users));
+  }
+  if (req.method === "GET" && req.url === "/health") {
+    res.writeHead(200);
+    return res.end(JSON.stringify({ message: "APK health Running" }));
+  }
+
+  res.writeHead(404);
+  res.end(JSON.stringify({ message: "Not Found" }));
 });
 
-const http = require("http");
-const health = require("./health");
-const users = require("./users");
-const server = http.createServer((req, res) => {
-  if (req.url === "/health") {
-    return health(req, res);
-  }
-  if (req.url === "/users") {
-    return users(req, res);
-  }
-  res.writeHead(200, { "Content-Type": "application/json" });
-  res.end(JSON.stringify({ message: "APK Server Running" }));
-});
 server.listen(7000, () => {
-  console.log("Server running on port 7000");
+  console.log("Server is running on port 7000");
 });
